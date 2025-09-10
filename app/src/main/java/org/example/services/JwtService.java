@@ -17,7 +17,7 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    public static final String SECRET = "43446575634343652344235323434249089";
+    public static final String SECRET = "NDM0NDY1NzU2MzQzNDM2NTIzNDQyMzUzMjM0MzQyNDkwODkxMjM0NTY3ODk=";
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);

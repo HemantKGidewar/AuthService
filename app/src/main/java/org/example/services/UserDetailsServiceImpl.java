@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.example.entities.UserInfo;
 import org.example.model.UserInfoDto;
-import org.example.repository.UserRepositiory;
+import org.example.repository.UserRepository;
 import org.example.utils.InputValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -23,7 +23,7 @@ import java.util.UUID;
 public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Autowired
-    private final UserRepositiory userRepositiory;
+    private final UserRepository userRepository;
 
     @Autowired
     private final PasswordEncoder passwordEncoder;
@@ -32,7 +32,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserInfo userInfo = userRepositiory.findByUsername(username);
+        UserInfo userInfo = userRepository.findByUsername(username);
 
         if(userInfo == null) {
             throw new UsernameNotFoundException("Could not find user !");
@@ -41,7 +41,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     }
 
     public UserInfo checkIfUserAlreadyExists(UserInfoDto userInfoDto) {
-        return userRepositiory.findByUsername(userInfoDto.getUsername());
+        return userRepository.findByUsername(userInfoDto.getUsername());
     }
 
     public Boolean signUpUser(UserInfoDto userInfoDto) {
@@ -57,12 +57,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             return false;
         }
         String userId = UUID.randomUUID().toString();
-        userRepositiory.save(new UserInfo(
-                userId,
-                userInfoDto.getUsername(),
-                userInfoDto.getPassword(),
-                new HashSet<>()
-        ));
+        UserInfo userInfo = new UserInfo();
+        userInfo.setUserId(userId);
+        userInfo.setUsername(userInfoDto.getUsername());
+        userInfo.setPassword(userInfoDto.getPassword());
+        userInfo.setRoles(new HashSet<>());
+        userRepository.save(userInfo);
         return true;
     }
 }

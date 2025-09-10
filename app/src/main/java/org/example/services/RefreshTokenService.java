@@ -3,22 +3,33 @@ package org.example.services;
 import org.example.entities.RefreshToken;
 import org.example.entities.UserInfo;
 import org.example.repository.RefreshTokenRepository;
-import org.example.repository.UserRepositiory;
+import org.example.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
 public class RefreshTokenService {
     @Autowired
     RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
-    UserRepositiory userRepositiory;
+    UserRepository userRepository;
 
+    @Transactional
     public RefreshToken createRefreshToken(String userName) {
-        UserInfo userInfoExtracted = userRepositiory.findByUsername(userName);
+        UserInfo userInfoExtracted = userRepository.findByUsername(userName);
+        if (userInfoExtracted == null) {
+            throw new RuntimeException("User not found with username: " + userName);
+        }
+        
+        // Delete existing refresh token for this user if it exists
+        refreshTokenRepository.deleteByUserInfo(userInfoExtracted);
+        
         RefreshToken refreshToken = RefreshToken.builder()
                 .userInfo(userInfoExtracted)
                 .token(UUID.randomUUID().toString())
