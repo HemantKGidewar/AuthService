@@ -3,6 +3,7 @@ package org.example.services;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.example.entities.UserInfo;
+import org.example.eventProducer.UserInfoProducer;
 import org.example.model.UserInfoDto;
 import org.example.repository.UserRepository;
 import org.example.utils.InputValidator;
@@ -29,6 +30,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
 
 //    private final InputValidator inputValidator;
+    @Autowired
+    private UserInfoProducer userInfoProducer;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -63,6 +66,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         userInfo.setPassword(userInfoDto.getPassword());
         userInfo.setRoles(new HashSet<>());
         userRepository.save(userInfo);
+        // userInfoProducer.sendEventToKafka(userInfoDto); // Temporarily disabled
         return true;
     }
 }

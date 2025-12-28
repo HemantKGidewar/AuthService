@@ -13,8 +13,12 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 public class TokenController {
@@ -28,7 +32,7 @@ public class TokenController {
     @Autowired
     private JwtService jwtService;
 
-    @PostMapping("auth/v1/login")
+    @PostMapping("/auth/v1/login")
     public ResponseEntity AuthenticateAndGetToken(@RequestBody AuthRequestDto authRequestDTO){
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authRequestDTO.getUsername(), authRequestDTO.getPassword()));
         if(authentication.isAuthenticated()){
@@ -43,7 +47,7 @@ public class TokenController {
         }
     }
 
-    @PostMapping("auth/v1/refreshToken")
+    @PostMapping("/auth/v1/refreshToken")
     public JwtResponseDto refreshToken(@RequestBody RefreshTokenRequestDto refreshTokenRequestDTO){
         return refreshTokenService.findByToken(refreshTokenRequestDTO.getToken())
                 .map(refreshTokenService::verifyExpiration)
@@ -54,5 +58,28 @@ public class TokenController {
                             .accessToken(accessToken)
                             .token(refreshTokenRequestDTO.getToken()).build();
                 }).orElseThrow(() ->new RuntimeException("Refresh Token is not in DB..!!"));
+    }
+
+    @GetMapping("/auth/v1/validate")
+    public ResponseEntity<Map<String, Object>> validateToken(
+        @RequestHeader("Authorization") String authHeader) {
+
+        try {
+            String token = authHeader.substring(7); // Remove "Bearer "
+            String username = jwtService.extractUsername(token);
+
+            if (jwtService.isTokenExpired(token)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("username", username);
+            response.put("valid", true);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 }

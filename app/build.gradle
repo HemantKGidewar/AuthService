@@ -43,6 +43,9 @@ dependencies {
     // The version is specified here to match the compatible release train.
     implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap:4.3.0'
 
+    //spring kafka dependencies
+    implementation 'org.springframework.kafka:spring-kafka'
+
     // Third-party dependencies that are not managed by Spring Boot's BOM.
     implementation 'org.modelmapper:modelmapper:3.2.4'
     implementation 'com.mysql:mysql-connector-j:9.4.0' // The artifact ID has changed from mysql-connector-java

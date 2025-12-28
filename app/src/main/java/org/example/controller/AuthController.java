@@ -2,6 +2,7 @@ package org.example.controller;
 
 import lombok.AllArgsConstructor;
 import org.example.entities.RefreshToken;
+import org.example.eventProducer.UserInfoProducer;
 import org.example.model.UserInfoDto;
 import org.example.response.JwtResponseDto;
 import org.example.services.JwtService;
@@ -27,7 +28,10 @@ public class AuthController {
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
-    @PostMapping("auth/v1/signup")
+    @Autowired
+    private UserInfoProducer userInfoProducer;
+
+    @PostMapping("/auth/v1/signup")
     public ResponseEntity SignUp(@RequestBody UserInfoDto userInfoDto) {
         try{
             Boolean isSignedUp = userDetailsService.signUpUser(userInfoDto);
